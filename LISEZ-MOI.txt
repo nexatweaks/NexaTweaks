@@ -1,0 +1,83 @@
+NEXA TWEAKS - generer setup.exe SANS rien installer (build en ligne gratuit)
+1. Va sur github.com, cree un compte, puis "New repository" (mets-le en PRIVE).
+2. Envoie-y TOUT le contenu de ce dossier (y compris le dossier .github et le dossier build).
+   Si le dossier .github n'est pas envoye : "Add file > Create new file", nom : .github/workflows/build.yml
+   et colle le contenu du fichier .github/workflows/build.yml.
+3. Onglet Actions > "Build setup.exe" > Run workflow.
+4. Quand c'est vert (~3-5 min), clique sur le build, telecharge "setup" dans Artifacts : c'est ton setup.exe (dans un .zip).
+
+Logo : build/icon.ico est une icone "N" provisoire. Remplace-la par ton logo (ICO 256x256) avant d'envoyer.
+Modules camyw-fixe, camyw-retrac, camyw-apps, camyw-fps, camyw-cfg, camyw-best :
+absents. Ajoute-les a cote de main.js si tu les as, sinon ces fonctions seront desactivees.
+
+Sur PC avec Node.js : double-clique build-setup.bat (alternative).
+
+
+=== OS CUSTOM (nouveau) ===
+- Option visible dans Reglages UNIQUEMENT pour les membres ayant le role Discord "Os Custom" (verifie aupres de Discord par l'appli).
+- ID du role : a mettre dans 2 fichiers (meme valeur) :
+    index.html       -> DC.osRoles  (ligne "osRoles:[...]")
+    camyw-oscustom.js -> OS_ROLES   (en haut du fichier)
+  Actuellement : 1579959264716390410 (role "Os Custom"). Meme ID dans le bot (TIERS.oscustom).
+- Appliquer : sauvegarde complete d'abord (nexa-ui-backup.json), point de restauration Windows si la protection systeme est active, puis optimisations + look Nexa OS.
+- Restaurer : remet tout comme avant (registre, services, taches, plan d'alimentation, timer, fond d'ecran). Ne demande jamais le role.
+- Secours sans l'appli : dans le dossier de donnees de l'appli (%APPDATA%\Nexa Tweaks) :
+    powershell -ExecutionPolicy Bypass -File nexa-os.ps1 -Mode restore
+
+=== OS CUSTOM : carte graphique ===
+- Carte NVIDIA : registre du pilote (GPU garde a pleine vitesse, PC fixe uniquement), service NvTelemetryContainer coupe,
+  profil global du pilote en "Prefer maximum performance" (necessite nvidiaProfileInspector.exe dans le dossier "tools").
+- Carte AMD (dediee) : ULPS coupe, pas de veille profonde ni de power gating du GPU (PC fixe uniquement).
+- Pas de carte dediee (Intel, graphique integre AMD, machine virtuelle) : rien n'est applique pour le GPU.
+- Restaurer remet aussi ces reglages comme avant.
+
+=== Tweaks ajoutes (liste « ADD » dans main.js) ===
+Commandes reelles (registre, powercfg, services, taches planifiees, PowerShell) pour : Clear standby memory, Free RAM on launch,
+memoire virtuelle (Optimize / Enlarge / Smaller page file), Aggressive memory compression, Enable write caching, Fast startup,
+Skip pagefile clearing, Compact system logs, auto-nettoyage des fichiers temp, Pause updates (7 jours), Schedule defragmentation,
+Secure DNS (Cloudflare, DoH), Firewall, Real-time protection, Web protection, Ransomware shield, Block trackers (Edge),
+Use GPU for video decoding, Memory Integrity (VBS), Device Management Enrollment, services inutiles,
+Auto brightness, Dim display on battery, No password on wake, TCP auto-tuning, Disable ULPS, telemetrie Intel/Radeon,
+Allow more shared video memory, Delay startup tasks, FPS overlay (panneau FPS existant), Limit pre-rendered frames (profil global NVIDIA).
+Pas faits (pas de methode fiable) : V-Sync, VPN, Camera and mic access, Larger/Retrac shader cache, Low-latency mode,
+Threaded optimization, Radeon Anti-Lag/Boost, panel self-refresh, Limit charge to 80%, Pause sync on battery.
+Les lignes macOS / Linux n'ont pas d'equivalent Windows.
+
+
+=== OS CUSTOM : ajouts "gaming" (v2.1) ===
+Tout est restaure par le bouton Restaurer (meme sauvegarde nexa-ui-backup.json) :
+- Plan d'alimentation : Energy Performance Preference = 0 et boost CPU a 100 (le CPU monte en frequence plus vite).
+- Taches multimedia "Games" : Latency Sensitive = True, Background Only = False.
+- Memoire : compression memoire coupee UNIQUEMENT si RAM >= 16 Go et si elle etait active (remise a l'identique a la restauration).
+- PC fixe uniquement : PowerThrottlingOff (Windows ne bride plus le CPU des apps en arriere-plan).
+- Edge : StartupBoost et BackgroundMode coupes (libere de la RAM ; Edge peut afficher "gere par votre organisation").
+- Services coupes en plus : WerSvc (rapports d'erreurs), lfsvc (geolocalisation), RetailDemo. Taches de telemetrie en plus : QueueReporting, Autochk Proxy, DiskDiagnostic.
+Un redemarrage est necessaire pour que la memoire et le CPU prennent tout en compte.
+
+
+=== PROFILES : un profil par pack (v2.2) ===
+Dans l'onglet Profiles, une section "Your packs" apparait en haut. Elle contient un profil nomme d'apres CHAQUE pack que le membre possede
+(detecte automatiquement par son role Discord) :
+- Lite Tweak Profile / Plus Tweak Profile / Pro Tweak Profile / Ultimate Tweak Profile / Nexa Bundle Profile  (selon le rank)
+- Fps Boost Profile      (role Fps Boost)
+- 0 Delay Profile        (role Nexa 0 Delay)
+- Gamer Pack Profile     (role Gamer Pack = Fps Boost + 0 Delay reunis, en une seule carte)
+- Os Custom Profile      (role Os Custom ou Nexa Bundle : meme bouton Apply / Restore que dans Settings, avec sauvegarde complete ; la fleche "What changes" liste tout ce qu'OS Custom modifie : look, interface instantanee, CPU et jeux, entrees, reseau, arriere-plan, carte graphique)
+Chaque carte a "Apply" (active tous les tweaks du pack), "Remove" (les annule) et "What changes" (detail tweak par tweak).
+Pour les rank Lite/Plus/Pro/Ultimate/Bundle, les tweaks a effet de bord (Potato graphics, services Xbox, Print Spooler, IPv6, etc.)
+ne sont pas dans le clic unique : ils restent disponibles un par un sous "What changes" > "On top of the profile".
+Quand un profil de pack est identique a un profil generique (0 Delay, Smooth FPS), le doublon generique est masque.
+Les listes de tweaks de chaque pack se modifient dans index.html : PROF (Fps Boost / 0 Delay), FREE_N / PLUS_N / GOLD_N (rank).
+
+
+=== GAME COLOR (nouveau) ===
+Page "Game Color" (menu Optimization, sous Graphics) : saturation de 0 a 300 %, luminosite et contraste de 50 a 150 %, avec un apercu en direct
+sur une capture de jeu (maintenir "Hold to see the original" pour comparer) et 4 reglages rapides (Original / Vivid / Competitive / Maximum).
+- Acces : tous les packs payants (Plus, Pro, Ultimate, Os Custom, Fps Boost, Nexa 0 Delay, Gamer Pack). PAS Lite Tweaks : la page est masquee.
+  Pour changer ca : fonction gcAllowed() ("allowed") dans le dernier bloc <script> de index.html.
+- Comment ca marche : camyw-color.js lance un petit programme PowerShell (nexa-color.ps1, dans %APPDATA%\Nexa Tweaks) qui applique une matrice de
+  couleurs a l'ecran avec l'API Windows "Magnification" (celle des filtres de couleur de Windows). Il regarde quelle fenetre est devant :
+  par defaut les couleurs ne s'appliquent que quand le jeu est au premier plan (Fortnite, CS2, Valorant ; la liste est modifiable dans la page).
+- Rien n'est lu ni modifie dans le jeu, rien n'est ecrit dans le registre : fermer Nexa Tweaks, couper l'option ou un plantage remet les couleurs normales.
+- Limites : Nexa Tweaks doit rester ouvert (reduit, c'est bon). Fortnite doit etre en "Windowed fullscreen" : en plein ecran exclusif, Windows peut ignorer le filtre.
+  Le filtre agit sur tout l'ecran (pas seulement le jeu) ; si le Magnifier de Windows ou un autre filtre de couleur est actif, Windows peut refuser.
